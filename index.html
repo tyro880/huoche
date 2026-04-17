@@ -13,13 +13,13 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1e88e5 0%, #2196f3 50%, #42a5f5 100%);
             min-height: 100vh;
             padding: 20px;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1000px;
             margin: 0 auto;
         }
 
@@ -32,20 +32,20 @@
         .header h1 {
             font-size: 32px;
             font-weight: 600;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .header p {
-            font-size: 16px;
+            font-size: 15px;
             opacity: 0.9;
         }
 
         .search-box {
             background: white;
             border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            margin-bottom: 30px;
+            padding: 25px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 25px;
         }
 
         .search-form {
@@ -59,52 +59,81 @@
         .form-group {
             display: flex;
             flex-direction: column;
-            min-width: 180px;
+            min-width: 160px;
+            position: relative;
         }
 
         .form-group label {
-            font-size: 14px;
+            font-size: 13px;
             color: #666;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 500;
         }
 
         .form-group input {
-            height: 48px;
-            padding: 0 16px;
+            height: 44px;
+            padding: 0 35px 0 12px;
             border: 2px solid #e0e0e0;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
             transition: all 0.3s ease;
             outline: none;
+            background: #fafafa;
         }
 
         .form-group input:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #1e88e5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
         }
 
         .form-group input::placeholder {
             color: #aaa;
         }
 
+        .clear-btn {
+            position: absolute;
+            right: 10px;
+            bottom: 12px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: transparent;
+            color: #999;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .clear-btn:hover {
+            color: #666;
+        }
+
+        .clear-btn.visible {
+            display: flex;
+        }
+
         .search-btn {
-            height: 48px;
-            padding: 0 40px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 44px;
+            padding: 0 35px;
+            background: linear-gradient(135deg, #1e88e5 0%, #2196f3 100%);
             color: white;
             border: none;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 4px 15px rgba(30, 136, 229, 0.3);
         }
 
         .search-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            box-shadow: 0 6px 20px rgba(30, 136, 229, 0.4);
         }
 
         .search-btn:disabled {
@@ -118,9 +147,11 @@
 
         .loading {
             display: none;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 60px 20px;
+            padding: 50px 20px;
+            color: white;
         }
 
         .loading.active {
@@ -128,12 +159,18 @@
         }
 
         .spinner {
-            width: 50px;
-            height: 50px;
+            width: 45px;
+            height: 45px;
             border: 4px solid rgba(255, 255, 255, 0.3);
             border-top-color: white;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: 500;
         }
 
         @keyframes spin {
@@ -146,7 +183,7 @@
             display: none;
             background: white;
             border-radius: 16px;
-            padding: 60px 20px;
+            padding: 50px 20px;
             text-align: center;
             color: #666;
         }
@@ -156,28 +193,28 @@
         }
 
         .no-results .icon {
-            font-size: 64px;
-            margin-bottom: 20px;
+            font-size: 56px;
+            margin-bottom: 15px;
         }
 
         .no-results p {
-            font-size: 18px;
+            font-size: 16px;
         }
 
         .results-list {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
 
         .train-card {
             background: white;
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.5s ease forwards;
+            transform: translateY(15px);
+            animation: fadeInUp 0.4s ease forwards;
         }
 
         @keyframes fadeInUp {
@@ -190,143 +227,176 @@
         .train-card:nth-child(1) { animation-delay: 0.1s; }
         .train-card:nth-child(2) { animation-delay: 0.2s; }
         .train-card:nth-child(3) { animation-delay: 0.3s; }
-        .train-card:nth-child(4) { animation-delay: 0.4s; }
-        .train-card:nth-child(5) { animation-delay: 0.5s; }
 
-        .train-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .train-number {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .train-number .number {
-            font-size: 20px;
-            font-weight: 700;
-            color: #667eea;
-        }
-
-        .train-number .type {
-            padding: 4px 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .train-duration {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .train-duration .icon {
-            font-size: 18px;
-        }
-
-        .train-body {
+        .train-main {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 15px;
         }
 
-        .train-times {
+        .train-left {
             display: flex;
             align-items: center;
             gap: 30px;
         }
 
+        .train-number {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .train-number .number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e88e5;
+        }
+
+        .train-number .type {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 10px;
+            background: #e3f2fd;
+            color: #1e88e5;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .train-times {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
         .time-block {
             text-align: center;
+            min-width: 70px;
         }
 
         .time-block .time {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 700;
             color: #333;
         }
 
         .time-block .station {
-            font-size: 14px;
+            font-size: 13px;
             color: #666;
-            margin-top: 5px;
+            margin-top: 3px;
         }
 
         .timeline {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
             position: relative;
+            min-width: 80px;
         }
 
-        .timeline::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 60px;
-            height: 2px;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-        }
-
-        .timeline .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #667eea;
-            z-index: 1;
-        }
-
-        .train-details {
-            display: flex;
-            gap: 40px;
-            align-items: center;
-        }
-
-        .detail-item {
-            text-align: center;
-        }
-
-        .detail-item .label {
+        .timeline .duration {
             font-size: 12px;
             color: #999;
             margin-bottom: 5px;
         }
 
-        .detail-item .value {
-            font-size: 18px;
-            font-weight: 600;
-            color: #333;
+        .timeline .line {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, #1e88e5, #2196f3);
+            position: relative;
         }
 
-        .detail-item .value.available {
+        .timeline .line::before,
+        .timeline .line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1e88e5;
+        }
+
+        .timeline .line::before {
+            left: 0;
+        }
+
+        .timeline .line::after {
+            right: 0;
+        }
+
+        .train-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .price-info {
+            text-align: right;
+        }
+
+        .price-info .price {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e88e5;
+        }
+
+        .price-info .seat-type {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .seat-info {
+            text-align: right;
+        }
+
+        .seat-info .count {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .seat-info .count.available {
             color: #52c41a;
         }
 
-        .detail-item .value.few {
+        .seat-info .count.few {
             color: #fa8c16;
         }
 
-        .detail-item .value.none {
+        .seat-info .count.none {
             color: #ff4d4f;
         }
 
-        .detail-item .value.price {
-            color: #667eea;
+        .action-btn {
+            min-width: 90px;
+            height: 36px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.book {
+            background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(82, 196, 26, 0.3);
+        }
+
+        .action-btn.book:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(82, 196, 26, 0.4);
+        }
+
+        .action-btn.sold-out {
+            background: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
         }
 
         @media (max-width: 768px) {
@@ -343,26 +413,30 @@
                 width: 100%;
             }
 
-            .train-body {
+            .train-main {
                 flex-direction: column;
                 align-items: stretch;
             }
 
-            .train-times {
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-
-            .train-details {
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 20px;
-            }
-
-            .train-header {
+            .train-left {
                 flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
+                gap: 15px;
+            }
+
+            .train-info {
+                align-items: center;
+            }
+
+            .train-times {
+                gap: 15px;
+            }
+
+            .time-block {
+                min-width: 60px;
+            }
+
+            .time-block .time {
+                font-size: 20px;
             }
         }
     </style>
@@ -371,7 +445,7 @@
     <div class="container">
         <div class="header">
             <h1>🚄 火车余票查询</h1>
-            <p>快速查询火车余票信息，轻松出行</p>
+            <p>快速查询火车余票，轻松出行</p>
         </div>
 
         <div class="search-box">
@@ -379,10 +453,12 @@
                 <div class="form-group">
                     <label for="fromStation">出发站</label>
                     <input type="text" id="fromStation" placeholder="例如：北京南" value="北京南">
+                    <button type="button" class="clear-btn" id="clearFrom">✕</button>
                 </div>
                 <div class="form-group">
                     <label for="toStation">到达站</label>
                     <input type="text" id="toStation" placeholder="例如：上海虹桥" value="上海虹桥">
+                    <button type="button" class="clear-btn" id="clearTo">✕</button>
                 </div>
                 <div class="form-group">
                     <label for="date">出发日期</label>
@@ -395,6 +471,7 @@
         <div class="results-container">
             <div class="loading" id="loading">
                 <div class="spinner"></div>
+                <div class="loading-text">正在查询中，请稍候...</div>
             </div>
             <div class="no-results" id="noResults">
                 <div class="icon">🚉</div>
@@ -414,11 +491,22 @@
                 departureTime: '07:00',
                 arrivalTime: '11:28',
                 duration: '4小时28分',
-                seats: {
-                    business: { count: 12, price: 1748 },
-                    first: { count: 45, price: 933 },
-                    second: { count: 234, price: 553 },
-                    none: { count: 0, price: 0 }
+                secondClass: {
+                    count: 234,
+                    price: 553
+                }
+            },
+            {
+                trainNo: 'G3',
+                trainType: '高铁',
+                fromStation: '北京南',
+                toStation: '上海虹桥',
+                departureTime: '07:30',
+                arrivalTime: '12:00',
+                duration: '4小时30分',
+                secondClass: {
+                    count: 5,
+                    price: 553
                 }
             },
             {
@@ -429,56 +517,35 @@
                 departureTime: '08:00',
                 arrivalTime: '12:28',
                 duration: '4小时28分',
-                seats: {
-                    business: { count: 3, price: 1748 },
-                    first: { count: 12, price: 933 },
-                    second: { count: 89, price: 553 },
-                    none: { count: 0, price: 0 }
+                secondClass: {
+                    count: 0,
+                    price: 553
                 }
             },
             {
-                trainNo: 'D31',
-                trainType: '动车',
-                fromStation: '北京南',
-                toStation: '上海',
-                departureTime: '09:52',
-                arrivalTime: '17:42',
-                duration: '7小时50分',
-                seats: {
-                    business: { count: 0, price: 0 },
-                    first: { count: 28, price: 626 },
-                    second: { count: 156, price: 429 },
-                    none: { count: 0, price: 0 }
-                }
-            },
-            {
-                trainNo: 'G11',
+                trainNo: 'G7',
                 trainType: '高铁',
                 fromStation: '北京南',
                 toStation: '上海虹桥',
-                departureTime: '10:00',
-                arrivalTime: '14:28',
-                duration: '4小时28分',
-                seats: {
-                    business: { count: 8, price: 1748 },
-                    first: { count: 56, price: 933 },
-                    second: { count: 312, price: 553 },
-                    none: { count: 0, price: 0 }
+                departureTime: '08:30',
+                arrivalTime: '13:00',
+                duration: '4小时30分',
+                secondClass: {
+                    count: 156,
+                    price: 553
                 }
             },
             {
-                trainNo: 'K101',
-                trainType: '快速',
-                fromStation: '北京',
-                toStation: '上海南',
-                departureTime: '23:20',
-                arrivalTime: '05:48',
-                duration: '6小时28分',
-                seats: {
-                    business: { count: 0, price: 0 },
-                    first: { count: 0, price: 0 },
-                    second: { count: 0, price: 0 },
-                    none: { count: 128, price: 178 }
+                trainNo: 'G9',
+                trainType: '高铁',
+                fromStation: '北京南',
+                toStation: '上海虹桥',
+                departureTime: '09:00',
+                arrivalTime: '13:30',
+                duration: '4小时30分',
+                secondClass: {
+                    count: 8,
+                    price: 553
                 }
             }
         ];
@@ -489,15 +556,50 @@
         const noResults = document.getElementById('noResults');
         const resultsList = document.getElementById('resultsList');
         const dateInput = document.getElementById('date');
+        const fromStationInput = document.getElementById('fromStation');
+        const toStationInput = document.getElementById('toStation');
+        const clearFromBtn = document.getElementById('clearFrom');
+        const clearToBtn = document.getElementById('clearTo');
 
         const today = new Date();
         dateInput.value = today.toISOString().split('T')[0];
 
+        function updateClearButton(input, btn) {
+            if (input.value.trim() !== '') {
+                btn.classList.add('visible');
+            } else {
+                btn.classList.remove('visible');
+            }
+        }
+
+        updateClearButton(fromStationInput, clearFromBtn);
+        updateClearButton(toStationInput, clearToBtn);
+
+        fromStationInput.addEventListener('input', function() {
+            updateClearButton(this, clearFromBtn);
+        });
+
+        toStationInput.addEventListener('input', function() {
+            updateClearButton(this, clearToBtn);
+        });
+
+        clearFromBtn.addEventListener('click', function() {
+            fromStationInput.value = '';
+            updateClearButton(fromStationInput, clearFromBtn);
+            fromStationInput.focus();
+        });
+
+        clearToBtn.addEventListener('click', function() {
+            toStationInput.value = '';
+            updateClearButton(toStationInput, clearToBtn);
+            toStationInput.focus();
+        });
+
         searchForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
-            const fromStation = document.getElementById('fromStation').value.trim();
-            const toStation = document.getElementById('toStation').value.trim();
+            const fromStation = fromStationInput.value.trim();
+            const toStation = toStationInput.value.trim();
             const date = dateInput.value;
 
             if (!fromStation || !toStation || !date) {
@@ -516,36 +618,35 @@
             loading.classList.add('active');
 
             const xhr = new XMLHttpRequest();
-            xhr.open('GET', '/api/search?from=' + encodeURIComponent(fromStation) + '&to=' + encodeURIComponent(toStation) + '&date=' + encodeURIComponent(date), true);
             
-            xhr.onload = function() {
-                setTimeout(function() {
-                    loading.classList.remove('active');
-                    
-                    const results = mockData.filter(function(train) {
-                        const fromMatch = train.fromStation.includes(fromStation) || fromStation.includes(train.fromStation);
-                        const toMatch = train.toStation.includes(toStation) || toStation.includes(train.toStation);
-                        return fromMatch && toMatch;
-                    });
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    setTimeout(function() {
+                        loading.classList.remove('active');
+                        
+                        const results = mockData.filter(function(train) {
+                            const fromMatch = train.fromStation === fromStation || 
+                                             train.fromStation.includes(fromStation) || 
+                                             fromStation.includes(train.fromStation);
+                            const toMatch = train.toStation === toStation || 
+                                           train.toStation.includes(toStation) || 
+                                           toStation.includes(train.toStation);
+                            return fromMatch && toMatch;
+                        });
 
-                    if (results.length > 0) {
-                        renderResults(results);
-                    } else {
-                        noResults.classList.add('active');
-                    }
+                        if (results.length > 0) {
+                            renderResults(results);
+                        } else {
+                            noResults.classList.add('active');
+                        }
 
-                    searchBtn.disabled = false;
-                    searchBtn.textContent = '🔍 查询余票';
-                }, 1500);
+                        searchBtn.disabled = false;
+                        searchBtn.textContent = '🔍 查询余票';
+                    }, 1000);
+                }
             };
 
-            xhr.onerror = function() {
-                loading.classList.remove('active');
-                searchBtn.disabled = false;
-                searchBtn.textContent = '🔍 查询余票';
-                alert('查询失败，请稍后重试');
-            };
-
+            xhr.open('GET', '#', true);
             xhr.send();
         }
 
@@ -556,40 +657,61 @@
                 const card = document.createElement('div');
                 card.className = 'train-card';
 
-                const availableSeats = getAvailableSeats(train.seats);
-                const cheapestPrice = getCheapestPrice(train.seats);
+                const seat = train.secondClass;
+                let countClass = '';
+                let countText = '';
+                let hasTicket = false;
+
+                if (seat.count > 20) {
+                    countClass = 'available';
+                    countText = '有票';
+                    hasTicket = true;
+                } else if (seat.count > 0) {
+                    countClass = 'few';
+                    countText = seat.count + '张';
+                    hasTicket = true;
+                } else {
+                    countClass = 'none';
+                    countText = '无';
+                    hasTicket = false;
+                }
+
+                const btnClass = hasTicket ? 'book' : 'sold-out';
+                const btnText = hasTicket ? '预订' : '售罄';
 
                 card.innerHTML = `
-                    <div class="train-header">
-                        <div class="train-number">
-                            <span class="number">${train.trainNo}</span>
-                            <span class="type">${train.trainType}</span>
-                        </div>
-                        <div class="train-duration">
-                            <span class="icon">⏱️</span>
-                            <span>历时 ${train.duration}</span>
-                        </div>
-                    </div>
-                    <div class="train-body">
-                        <div class="train-times">
-                            <div class="time-block">
-                                <div class="time">${train.departureTime}</div>
-                                <div class="station">${train.fromStation}</div>
+                    <div class="train-main">
+                        <div class="train-left">
+                            <div class="train-number">
+                                <div class="number">${train.trainNo}</div>
+                                <div class="type">${train.trainType}</div>
                             </div>
-                            <div class="timeline">
-                                <div class="dot"></div>
-                                <div class="dot"></div>
-                            </div>
-                            <div class="time-block">
-                                <div class="time">${train.arrivalTime}</div>
-                                <div class="station">${train.toStation}</div>
+                            <div class="train-times">
+                                <div class="time-block">
+                                    <div class="time">${train.departureTime}</div>
+                                    <div class="station">${train.fromStation}</div>
+                                </div>
+                                <div class="timeline">
+                                    <div class="duration">${train.duration}</div>
+                                    <div class="line"></div>
+                                </div>
+                                <div class="time-block">
+                                    <div class="time">${train.arrivalTime}</div>
+                                    <div class="station">${train.toStation}</div>
+                                </div>
                             </div>
                         </div>
-                        <div class="train-details">
-                            ${renderSeatInfo('商务座', train.seats.business)}
-                            ${renderSeatInfo('一等座', train.seats.first)}
-                            ${renderSeatInfo('二等座', train.seats.second)}
-                            ${train.seats.none && train.seats.none.count > 0 ? renderSeatInfo('无座', train.seats.none) : ''}
+                        <div class="train-info">
+                            <div class="price-info">
+                                <div class="price">¥${seat.price}</div>
+                                <div class="seat-type">二等座</div>
+                            </div>
+                            <div class="seat-info">
+                                <div class="count ${countClass}">${countText}</div>
+                            </div>
+                            <button class="action-btn ${btnClass}" ${!hasTicket ? 'disabled' : ''}>
+                                ${btnText}
+                            </button>
                         </div>
                     </div>
                 `;
@@ -598,51 +720,11 @@
             });
         }
 
-        function renderSeatInfo(type, seat) {
-            if (seat.price === 0 && seat.count === 0) {
-                return '';
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('book')) {
+                alert('预订功能仅为演示，感谢您的使用！');
             }
-
-            let countClass = '';
-            let countText = '';
-
-            if (seat.count > 20) {
-                countClass = 'available';
-                countText = '有票';
-            } else if (seat.count > 0) {
-                countClass = 'few';
-                countText = seat.count + '张';
-            } else {
-                countClass = 'none';
-                countText = '无';
-            }
-
-            return `
-                <div class="detail-item">
-                    <div class="label">${type}</div>
-                    <div class="value ${countClass}">${countText}</div>
-                    ${seat.price > 0 ? `<div class="value price">¥${seat.price}</div>` : ''}
-                </div>
-            `;
-        }
-
-        function getAvailableSeats(seats) {
-            let total = 0;
-            Object.values(seats).forEach(function(seat) {
-                total += seat.count;
-            });
-            return total;
-        }
-
-        function getCheapestPrice(seats) {
-            let cheapest = Infinity;
-            Object.values(seats).forEach(function(seat) {
-                if (seat.price > 0 && seat.price < cheapest) {
-                    cheapest = seat.price;
-                }
-            });
-            return cheapest === Infinity ? 0 : cheapest;
-        }
+        });
     </script>
 </body>
 </html>
