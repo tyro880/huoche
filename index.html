@@ -2791,7 +2791,7 @@
 
         function validateIdCardSimple(idCard) {
             if (!idCard) return false;
-            const reg = /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/;
+            const reg = /^[1-9]\d{16}[\dXx]$/;
             return reg.test(idCard);
         }
 
@@ -2847,7 +2847,7 @@
             closeBookingModal();
             showToast('订单提交成功！请在"我的订单"中完成支付', 'success');
 
-            if (!document.getElementById('orderPage').classList.contains('active')) {
+            if (!ordersPage.classList.contains('active')) {
                 renderSearchResults();
             } else {
                 renderOrders();
@@ -2873,22 +2873,6 @@
                 }, 300);
             }, 3000);
         }
-
-        navSearch.addEventListener('click', function() {
-            navSearch.classList.add('active');
-            navOrders.classList.remove('active');
-            searchPage.classList.add('active');
-            orderPage.classList.remove('active');
-            renderSearchResults();
-        });
-
-        navOrders.addEventListener('click', function() {
-            navOrders.classList.add('active');
-            navSearch.classList.remove('active');
-            orderPage.classList.add('active');
-            searchPage.classList.remove('active');
-            renderOrders();
-        });
 
         function renderOrders() {
             const orders = getOrders();
