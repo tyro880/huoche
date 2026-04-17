@@ -1608,11 +1608,167 @@
             color: white;
         }
 
+        .order-pay-btn {
+            padding: 8px 20px;
+            border: none;
+            background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+            color: white;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .order-pay-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(82, 196, 26, 0.3);
+        }
+
+        .order-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .order-status.pending {
+            background: #fffbe6;
+            color: #faad14;
+            border: 1px solid #ffe58f;
+        }
+
+        .order-status.paid {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .order-status.cancelled {
+            background: #fff1f0;
+            color: #ff4d4f;
+            border: 1px solid #ffa39e;
+        }
+
         .error-text {
             font-size: 12px;
             color: #ff4d4f;
             margin-top: 4px;
             min-height: 16px;
+        }
+
+        .payment-modal {
+            max-width: 480px;
+        }
+
+        .payment-info {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .payment-train-info {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .payment-train-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1890ff;
+            margin-bottom: 8px;
+        }
+
+        .payment-route {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .payment-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 16px 0;
+        }
+
+        .payment-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-detail-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .payment-detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .payment-detail-value.price {
+            font-size: 20px;
+            color: #ff4d4f;
+        }
+
+        .payment-method {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .payment-method-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .payment-method-options {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .payment-option:hover {
+            border-color: #1890ff;
+        }
+
+        .payment-option input[type="radio"]:checked + .payment-option-label {
+            color: #1890ff;
+            font-weight: 600;
+        }
+
+        .payment-option:has(input[type="radio"]:checked) {
+            border-color: #1890ff;
+            background: #e6f7ff;
+        }
+
+        .payment-option input[type="radio"] {
+            margin: 0;
+        }
+
+        .payment-option-label {
+            font-size: 14px;
+            color: #333;
+            transition: all 0.3s ease;
         }
 
         @media (max-width: 768px) {
@@ -1731,6 +1887,24 @@
                 flex-direction: column;
                 gap: 8px;
             }
+
+            .order-buttons {
+                width: 100%;
+            }
+
+            .order-pay-btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            .payment-method-options {
+                flex-direction: column;
+            }
+
+            .payment-option {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
 </head>
@@ -1835,7 +2009,7 @@
             </div>
             <div class="modal-footer">
                 <button class="modal-btn cancel" id="modalCancel">取消</button>
-                <button class="modal-btn confirm" id="modalConfirm" disabled>确认支付</button>
+                <button class="modal-btn confirm" id="modalConfirm" disabled>提交订单</button>
             </div>
         </div>
     </div>
@@ -1844,6 +2018,59 @@
     <div class="success-toast" id="successToast">
         <div class="success-toast-icon">✓</div>
         <div class="success-toast-text" id="successText">预订成功！</div>
+    </div>
+
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal payment-modal">
+            <div class="modal-header">
+                <div class="modal-title">确认支付</div>
+                <button class="modal-close" id="paymentModalClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-info">
+                    <div class="payment-train-info">
+                        <div class="payment-train-number" id="paymentTrainNo"></div>
+                        <div class="payment-route" id="paymentRoute"></div>
+                    </div>
+                    <div class="payment-divider"></div>
+                    <div class="payment-details">
+                        <div class="payment-detail-row">
+                            <span class="payment-detail-label">座位类型</span>
+                            <span class="payment-detail-value" id="paymentSeatType"></span>
+                        </div>
+                        <div class="payment-detail-row">
+                            <span class="payment-detail-label">乘客数量</span>
+                            <span class="payment-detail-value" id="paymentPassengerCount"></span>
+                        </div>
+                        <div class="payment-detail-row">
+                            <span class="payment-detail-label">订单总价</span>
+                            <span class="payment-detail-value price" id="paymentTotalPrice"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="payment-method">
+                    <div class="payment-method-title">选择支付方式</div>
+                    <div class="payment-method-options">
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="alipay" checked>
+                            <span class="payment-option-label">支付宝</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="wechat">
+                            <span class="payment-option-label">微信支付</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="card">
+                            <span class="payment-option-label">银行卡</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" id="paymentModalCancel">取消</button>
+                <button class="modal-btn confirm" id="paymentModalConfirm">确认付款</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -2255,7 +2482,7 @@
             if (!currentSelectedTrain) return;
 
             currentSelectedSeatType = null;
-            passengers = [{ name: '', idCard: '' }];
+            passengers = [{ name: '', idCard: '', phone: '' }];
 
             renderTrainSummary();
             renderSeatSelection();
@@ -2385,11 +2612,18 @@
                                    placeholder="18位身份证号" value="${passenger.idCard}">
                             <div class="error-text"></div>
                         </div>
+                        <div class="passenger-field">
+                            <label>手机号</label>
+                            <input type="text" class="passenger-phone" data-index="${index}" 
+                                   placeholder="11位手机号" value="${passenger.phone || ''}">
+                            <div class="error-text"></div>
+                        </div>
                     </div>
                 `;
 
                 const nameInput = passengerCard.querySelector('.passenger-name');
                 const idInput = passengerCard.querySelector('.passenger-id');
+                const phoneInput = passengerCard.querySelector('.passenger-phone');
                 const removeBtn = passengerCard.querySelector('.passenger-remove-btn');
 
                 nameInput.addEventListener('input', function() {
@@ -2400,6 +2634,12 @@
 
                 idInput.addEventListener('input', function() {
                     passengers[index].idCard = this.value;
+                    updateTotalPrice();
+                    validateForm();
+                });
+
+                phoneInput.addEventListener('input', function() {
+                    passengers[index].phone = this.value;
                     updateTotalPrice();
                     validateForm();
                 });
@@ -2434,7 +2674,7 @@
 
         function addPassenger() {
             if (passengers.length < 5) {
-                passengers.push({ name: '', idCard: '' });
+                passengers.push({ name: '', idCard: '', phone: '' });
                 renderPassengers();
                 updateTotalPrice();
                 validateForm();
@@ -2470,15 +2710,18 @@
                 const card = passengersContainer.querySelector(`.passenger-card[data-index="${index}"]`);
                 if (!card) return;
 
-                const nameField = card.querySelector('.passenger-field:nth-child(1)');
-                const idField = card.querySelector('.passenger-field:nth-child(2)');
+                const fields = card.querySelectorAll('.passenger-field');
+                const nameField = fields[0];
+                const idField = fields[1];
+                const phoneField = fields[2];
+                
                 const nameError = nameField.querySelector('.error-text');
                 const idError = idField.querySelector('.error-text');
-                const nameInput = nameField.querySelector('input');
-                const idInput = idField.querySelector('input');
+                const phoneError = phoneField.querySelector('.error-text');
 
                 const nameValid = validateName(passenger.name);
                 const idValid = validateIdCardSimple(passenger.idCard);
+                const phoneValid = validatePhone(passenger.phone);
 
                 if (passenger.name && !nameValid) {
                     nameField.classList.add('error');
@@ -2498,6 +2741,15 @@
                     idError.textContent = '';
                 }
 
+                if (passenger.phone && !phoneValid) {
+                    phoneField.classList.add('error');
+                    phoneError.textContent = '请输入11位手机号';
+                    isValid = false;
+                } else if (passenger.phone && phoneValid) {
+                    phoneField.classList.remove('error');
+                    phoneError.textContent = '';
+                }
+
                 if (!passenger.name) {
                     nameField.classList.add('error');
                     nameError.textContent = '请输入姓名';
@@ -2509,10 +2761,22 @@
                     idError.textContent = '请输入身份证号';
                     isValid = false;
                 }
+
+                if (!passenger.phone) {
+                    phoneField.classList.add('error');
+                    phoneError.textContent = '请输入手机号';
+                    isValid = false;
+                }
             });
 
             if (!currentSelectedSeatType) {
                 isValid = false;
+            }
+
+            if (isValid) {
+                modalConfirm.disabled = false;
+            } else {
+                modalConfirm.disabled = true;
             }
 
             return isValid;
@@ -2531,7 +2795,13 @@
             return reg.test(idCard);
         }
 
-        function confirmPayment() {
+        function validatePhone(phone) {
+            if (!phone) return false;
+            const reg = /^1[3-9]\d{9}$/;
+            return reg.test(phone);
+        }
+
+        function submitOrder() {
             const isValid = validateForm();
             
             if (!isValid) {
@@ -2564,7 +2834,7 @@
                 passengerCount: passengerCount,
                 passengers: JSON.parse(JSON.stringify(passengers)),
                 totalPrice: total,
-                status: '已支付',
+                status: '待支付',
                 createTime: new Date().toISOString()
             };
 
@@ -2575,7 +2845,7 @@
             decreaseInventory(currentSelectedTrain.trainNo, currentSelectedSeatType, passengerCount);
 
             closeBookingModal();
-            showToast('购票成功！', 'success');
+            showToast('订单提交成功！请在"我的订单"中完成支付', 'success');
 
             if (!document.getElementById('orderPage').classList.contains('active')) {
                 renderSearchResults();
@@ -2584,7 +2854,7 @@
             }
         }
 
-        modalConfirm.addEventListener('click', confirmPayment);
+        modalConfirm.addEventListener('click', submitOrder);
 
         function showToast(message, type = 'info') {
             const toast = document.createElement('div');
@@ -2641,9 +2911,28 @@
                 orderCard.className = 'order-card';
                 orderCard.dataset.orderId = order.id;
 
+                let statusClass = '';
+                let buttonsHtml = '';
+                
+                if (order.status === '待支付') {
+                    statusClass = 'pending';
+                    buttonsHtml = `
+                        <button class="order-pay-btn" data-order-id="${order.id}">去支付</button>
+                        <button class="order-cancel-btn" data-order-id="${order.id}">取消订单</button>
+                    `;
+                } else if (order.status === '已支付') {
+                    statusClass = 'paid';
+                    buttonsHtml = `
+                        <button class="order-cancel-btn" data-order-id="${order.id}">取消订单</button>
+                    `;
+                } else if (order.status === '已取消') {
+                    statusClass = 'cancelled';
+                    buttonsHtml = '';
+                }
+
                 orderCard.innerHTML = `
                     <div class="order-header">
-                        <div class="order-status ${order.status === '已取消' ? 'cancelled' : ''}">${order.status}</div>
+                        <div class="order-status ${statusClass}">${order.status}</div>
                         <div class="order-id">订单号：${order.id}</div>
                     </div>
                     <div class="order-body">
@@ -2698,6 +2987,10 @@
                                                 <span class="order-passenger-label">身份证号</span>
                                                 <span class="order-passenger-value">${maskIdCard(p.idCard)}</span>
                                             </div>
+                                            <div class="order-passenger-field">
+                                                <span class="order-passenger-label">手机号</span>
+                                                <span class="order-passenger-value">${p.phone ? p.phone : ''}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 `).join('')}
@@ -2709,9 +3002,9 @@
                             <span class="order-total-label">订单总价：</span>
                             <span class="order-total-price">¥${order.totalPrice}</span>
                         </div>
-                        ${order.status !== '已取消' ? `
-                            <button class="order-cancel-btn" data-order-id="${order.id}">取消订单</button>
-                        ` : ''}
+                        <div class="order-buttons">
+                            ${buttonsHtml}
+                        </div>
                     </div>
                 `;
 
@@ -2730,6 +3023,14 @@
                         toggle.querySelector('span:first-child').textContent = '收起乘客信息';
                     }
                 });
+
+                const payBtn = orderCard.querySelector('.order-pay-btn');
+                if (payBtn) {
+                    payBtn.addEventListener('click', function() {
+                        const orderId = this.dataset.orderId;
+                        openPaymentModal(orderId);
+                    });
+                }
 
                 const cancelBtn = orderCard.querySelector('.order-cancel-btn');
                 if (cancelBtn) {
@@ -2779,6 +3080,73 @@
             inventory[trainNo][seatType] += count;
             saveInventory(inventory);
         }
+
+        const paymentModal = document.getElementById('paymentModal');
+        const paymentModalClose = document.getElementById('paymentModalClose');
+        const paymentModalCancel = document.getElementById('paymentModalCancel');
+        const paymentModalConfirm = document.getElementById('paymentModalConfirm');
+        const paymentTrainNo = document.getElementById('paymentTrainNo');
+        const paymentRoute = document.getElementById('paymentRoute');
+        const paymentSeatType = document.getElementById('paymentSeatType');
+        const paymentPassengerCount = document.getElementById('paymentPassengerCount');
+        const paymentTotalPrice = document.getElementById('paymentTotalPrice');
+
+        let currentPaymentOrderId = null;
+
+        function openPaymentModal(orderId) {
+            const orders = getOrders();
+            const order = orders.find(o => o.id === orderId);
+            
+            if (!order || order.status !== '待支付') {
+                showToast('订单不存在或已支付', 'error');
+                return;
+            }
+
+            currentPaymentOrderId = orderId;
+
+            paymentTrainNo.textContent = order.trainNo;
+            paymentRoute.textContent = `${order.fromStation} → ${order.toStation}  ${order.departureTime} - ${order.arrivalTime}`;
+            paymentSeatType.textContent = order.seatTypeName;
+            paymentPassengerCount.textContent = `${order.passengerCount}人`;
+            paymentTotalPrice.textContent = `¥${order.totalPrice}`;
+
+            paymentModal.classList.add('active');
+        }
+
+        function closePaymentModal() {
+            paymentModal.classList.remove('active');
+            currentPaymentOrderId = null;
+        }
+
+        paymentModalClose.addEventListener('click', closePaymentModal);
+        paymentModalCancel.addEventListener('click', closePaymentModal);
+
+        paymentModal.addEventListener('click', function(e) {
+            if (e.target === paymentModal) {
+                closePaymentModal();
+            }
+        });
+
+        paymentModalConfirm.addEventListener('click', function() {
+            if (!currentPaymentOrderId) return;
+
+            const orders = getOrders();
+            const order = orders.find(o => o.id === currentPaymentOrderId);
+            
+            if (!order) {
+                showToast('订单不存在', 'error');
+                closePaymentModal();
+                return;
+            }
+
+            order.status = '已支付';
+            order.payTime = new Date().toISOString();
+            saveOrders(orders);
+
+            closePaymentModal();
+            showToast('支付成功！', 'success');
+            renderOrders();
+        });
 
         function init() {
             mockData = getTrainDataWithInventory();
