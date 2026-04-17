@@ -2842,7 +2842,7 @@
             orders.unshift(order);
             saveOrders(orders);
 
-            decreaseInventory(currentSelectedTrain.trainNo, currentSelectedSeatType, passengerCount);
+            updateTrainInventory(currentSelectedTrain.trainNo, currentSelectedSeatType, -passengerCount);
 
             closeBookingModal();
             showToast('订单提交成功！请在"我的订单"中完成支付', 'success');
@@ -2947,15 +2947,11 @@
                                 <span class="order-detail-value">¥${order.price}</span>
                             </div>
                             <div class="order-detail-item">
-                                <span class="order-detail-label">乘客数</span>
-                                <span class="order-detail-value">${order.passengerCount}人</span>
+                                <span class="order-detail-label">乘客</span>
+                                <span class="order-detail-value">${getPassengersSummary(order.passengers)}</span>
                             </div>
                         </div>
-                        <div class="order-passengers-toggle">
-                            <span>展开乘客信息</span>
-                            <span class="toggle-arrow">▼</span>
-                        </div>
-                        <div class="order-passengers-detail">
+                        <div class="order-passengers-detail expanded">
                             <div class="order-passengers-list">
                                 ${order.passengers.map((p, i) => `
                                     <div class="order-passenger-item">
@@ -2992,22 +2988,6 @@
                     </div>
                 `;
 
-                const toggle = orderCard.querySelector('.order-passengers-toggle');
-                const detail = orderCard.querySelector('.order-passengers-detail');
-                
-                toggle.addEventListener('click', function() {
-                    const isExpanded = detail.classList.contains('expanded');
-                    if (isExpanded) {
-                        detail.classList.remove('expanded');
-                        toggle.querySelector('.toggle-arrow').textContent = '▼';
-                        toggle.querySelector('span:first-child').textContent = '展开乘客信息';
-                    } else {
-                        detail.classList.add('expanded');
-                        toggle.querySelector('.toggle-arrow').textContent = '▲';
-                        toggle.querySelector('span:first-child').textContent = '收起乘客信息';
-                    }
-                });
-
                 const payBtn = orderCard.querySelector('.order-pay-btn');
                 if (payBtn) {
                     payBtn.addEventListener('click', function() {
@@ -3031,8 +3011,15 @@
         }
 
         function maskIdCard(idCard) {
-            if (!idCard || idCard.length < 8) return idCard;
-            return idCard.substring(0, 6) + '********' + idCard.substring(14);
+            if (!idCard || idCard.length !== 18) return idCard;
+            return idCard.substring(0, 3) + '***********' + idCard.substring(14);
+        }
+
+        function getPassengersSummary(passengers) {
+            if (!passengers || passengers.length === 0) return '';
+            if (passengers.length === 1) return passengers[0].name;
+            if (passengers.length === 2) return passengers[0].name + '、' + passengers[1].name;
+            return passengers[0].name + '、' + passengers[1].name + ' 等' + passengers.length + '人';
         }
 
         function cancelOrder(orderId) {
@@ -3044,25 +3031,10 @@
             order.status = '已取消';
             saveOrders(orders);
 
-            increaseInventory(order.trainNo, order.seatType, order.passengerCount);
+            updateTrainInventory(order.trainNo, order.seatType, order.passengerCount);
 
             showToast('订单已取消', 'success');
             renderOrders();
-        }
-
-        function increaseInventory(trainNo, seatType, count) {
-            const inventory = getInventory();
-            
-            if (!inventory[trainNo]) {
-                inventory[trainNo] = {
-                    secondClass: 20,
-                    firstClass: 10,
-                    businessClass: 5
-                };
-            }
-
-            inventory[trainNo][seatType] += count;
-            saveInventory(inventory);
         }
 
         const paymentModal = document.getElementById('paymentModal');
