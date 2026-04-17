@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火车余票查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 180px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            height: 48px;
+            padding: 0 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #aaa;
+        }
+
+        .search-btn {
+            height: 48px;
+            padding: 0 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            min-height: 100px;
+        }
+
+        .loading {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .no-results {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .no-results.active {
+            display: block;
+        }
+
+        .no-results .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .no-results p {
+            font-size: 18px;
+        }
+
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .train-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .train-card:nth-child(1) { animation-delay: 0.1s; }
+        .train-card:nth-child(2) { animation-delay: 0.2s; }
+        .train-card:nth-child(3) { animation-delay: 0.3s; }
+        .train-card:nth-child(4) { animation-delay: 0.4s; }
+        .train-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .train-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .train-number {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .train-number .number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .train-number .type {
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .train-duration {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .train-duration .icon {
+            font-size: 18px;
+        }
+
+        .train-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .train-times {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .time-block {
+            text-align: center;
+        }
+
+        .time-block .time {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .time-block .station {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .timeline .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #667eea;
+            z-index: 1;
+        }
+
+        .train-details {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-item .label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .detail-item .value.available {
+            color: #52c41a;
+        }
+
+        .detail-item .value.few {
+            color: #fa8c16;
+        }
+
+        .detail-item .value.none {
+            color: #ff4d4f;
+        }
+
+        .detail-item .value.price {
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-group {
+                min-width: auto;
+            }
+
+            .search-btn {
+                width: 100%;
+            }
+
+            .train-body {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .train-times {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .train-details {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            .train-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚄 火车余票查询</h1>
+            <p>快速查询火车余票信息，轻松出行</p>
+        </div>
+
+        <div class="search-box">
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="fromStation">出发站</label>
+                    <input type="text" id="fromStation" placeholder="例如：北京南" value="北京南">
+                </div>
+                <div class="form-group">
+                    <label for="toStation">到达站</label>
+                    <input type="text" id="toStation" placeholder="例如：上海虹桥" value="上海虹桥">
+                </div>
+                <div class="form-group">
+                    <label for="date">出发日期</label>
+                    <input type="date" id="date">
+                </div>
+                <button type="submit" class="search-btn" id="searchBtn">🔍 查询余票</button>
+            </form>
+        </div>
+
+        <div class="results-container">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+            </div>
+            <div class="no-results" id="noResults">
+                <div class="icon">🚉</div>
+                <p>暂无符合条件的车次信息</p>
+            </div>
+            <div class="results-list" id="resultsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const mockData = [
+            {
+                trainNo: 'G1',
+                trainType: '高铁',
+                fromStation: '北京南',
+                toStation: '上海虹桥',
+                departureTime: '07:00',
+                arrivalTime: '11:28',
+                duration: '4小时28分',
+                seats: {
+                    business: { count: 12, price: 1748 },
+                    first: { count: 45, price: 933 },
+                    second: { count: 234, price: 553 },
+                    none: { count: 0, price: 0 }
+                }
+            },
+            {
+                trainNo: 'G5',
+                trainType: '高铁',
+                fromStation: '北京南',
+                toStation: '上海虹桥',
+                departureTime: '08:00',
+                arrivalTime: '12:28',
+                duration: '4小时28分',
+                seats: {
+                    business: { count: 3, price: 1748 },
+                    first: { count: 12, price: 933 },
+                    second: { count: 89, price: 553 },
+                    none: { count: 0, price: 0 }
+                }
+            },
+            {
+                trainNo: 'D31',
+                trainType: '动车',
+                fromStation: '北京南',
+                toStation: '上海',
+                departureTime: '09:52',
+                arrivalTime: '17:42',
+                duration: '7小时50分',
+                seats: {
+                    business: { count: 0, price: 0 },
+                    first: { count: 28, price: 626 },
+                    second: { count: 156, price: 429 },
+                    none: { count: 0, price: 0 }
+                }
+            },
+            {
+                trainNo: 'G11',
+                trainType: '高铁',
+                fromStation: '北京南',
+                toStation: '上海虹桥',
+                departureTime: '10:00',
+                arrivalTime: '14:28',
+                duration: '4小时28分',
+                seats: {
+                    business: { count: 8, price: 1748 },
+                    first: { count: 56, price: 933 },
+                    second: { count: 312, price: 553 },
+                    none: { count: 0, price: 0 }
+                }
+            },
+            {
+                trainNo: 'K101',
+                trainType: '快速',
+                fromStation: '北京',
+                toStation: '上海南',
+                departureTime: '23:20',
+                arrivalTime: '05:48',
+                duration: '6小时28分',
+                seats: {
+                    business: { count: 0, price: 0 },
+                    first: { count: 0, price: 0 },
+                    second: { count: 0, price: 0 },
+                    none: { count: 128, price: 178 }
+                }
+            }
+        ];
+
+        const searchForm = document.getElementById('searchForm');
+        const searchBtn = document.getElementById('searchBtn');
+        const loading = document.getElementById('loading');
+        const noResults = document.getElementById('noResults');
+        const resultsList = document.getElementById('resultsList');
+        const dateInput = document.getElementById('date');
+
+        const today = new Date();
+        dateInput.value = today.toISOString().split('T')[0];
+
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fromStation = document.getElementById('fromStation').value.trim();
+            const toStation = document.getElementById('toStation').value.trim();
+            const date = dateInput.value;
+
+            if (!fromStation || !toStation || !date) {
+                alert('请填写完整的查询信息');
+                return;
+            }
+
+            performSearch(fromStation, toStation, date);
+        });
+
+        function performSearch(fromStation, toStation, date) {
+            searchBtn.disabled = true;
+            searchBtn.textContent = '⏳ 查询中...';
+            resultsList.innerHTML = '';
+            noResults.classList.remove('active');
+            loading.classList.add('active');
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', '/api/search?from=' + encodeURIComponent(fromStation) + '&to=' + encodeURIComponent(toStation) + '&date=' + encodeURIComponent(date), true);
+            
+            xhr.onload = function() {
+                setTimeout(function() {
+                    loading.classList.remove('active');
+                    
+                    const results = mockData.filter(function(train) {
+                        const fromMatch = train.fromStation.includes(fromStation) || fromStation.includes(train.fromStation);
+                        const toMatch = train.toStation.includes(toStation) || toStation.includes(train.toStation);
+                        return fromMatch && toMatch;
+                    });
+
+                    if (results.length > 0) {
+                        renderResults(results);
+                    } else {
+                        noResults.classList.add('active');
+                    }
+
+                    searchBtn.disabled = false;
+                    searchBtn.textContent = '🔍 查询余票';
+                }, 1500);
+            };
+
+            xhr.onerror = function() {
+                loading.classList.remove('active');
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 查询余票';
+                alert('查询失败，请稍后重试');
+            };
+
+            xhr.send();
+        }
+
+        function renderResults(results) {
+            resultsList.innerHTML = '';
+
+            results.forEach(function(train) {
+                const card = document.createElement('div');
+                card.className = 'train-card';
+
+                const availableSeats = getAvailableSeats(train.seats);
+                const cheapestPrice = getCheapestPrice(train.seats);
+
+                card.innerHTML = `
+                    <div class="train-header">
+                        <div class="train-number">
+                            <span class="number">${train.trainNo}</span>
+                            <span class="type">${train.trainType}</span>
+                        </div>
+                        <div class="train-duration">
+                            <span class="icon">⏱️</span>
+                            <span>历时 ${train.duration}</span>
+                        </div>
+                    </div>
+                    <div class="train-body">
+                        <div class="train-times">
+                            <div class="time-block">
+                                <div class="time">${train.departureTime}</div>
+                                <div class="station">${train.fromStation}</div>
+                            </div>
+                            <div class="timeline">
+                                <div class="dot"></div>
+                                <div class="dot"></div>
+                            </div>
+                            <div class="time-block">
+                                <div class="time">${train.arrivalTime}</div>
+                                <div class="station">${train.toStation}</div>
+                            </div>
+                        </div>
+                        <div class="train-details">
+                            ${renderSeatInfo('商务座', train.seats.business)}
+                            ${renderSeatInfo('一等座', train.seats.first)}
+                            ${renderSeatInfo('二等座', train.seats.second)}
+                            ${train.seats.none && train.seats.none.count > 0 ? renderSeatInfo('无座', train.seats.none) : ''}
+                        </div>
+                    </div>
+                `;
+
+                resultsList.appendChild(card);
+            });
+        }
+
+        function renderSeatInfo(type, seat) {
+            if (seat.price === 0 && seat.count === 0) {
+                return '';
+            }
+
+            let countClass = '';
+            let countText = '';
+
+            if (seat.count > 20) {
+                countClass = 'available';
+                countText = '有票';
+            } else if (seat.count > 0) {
+                countClass = 'few';
+                countText = seat.count + '张';
+            } else {
+                countClass = 'none';
+                countText = '无';
+            }
+
+            return `
+                <div class="detail-item">
+                    <div class="label">${type}</div>
+                    <div class="value ${countClass}">${countText}</div>
+                    ${seat.price > 0 ? `<div class="value price">¥${seat.price}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function getAvailableSeats(seats) {
+            let total = 0;
+            Object.values(seats).forEach(function(seat) {
+                total += seat.count;
+            });
+            return total;
+        }
+
+        function getCheapestPrice(seats) {
+            let cheapest = Infinity;
+            Object.values(seats).forEach(function(seat) {
+                if (seat.price > 0 && seat.price < cheapest) {
+                    cheapest = seat.price;
+                }
+            });
+            return cheapest === Infinity ? 0 : cheapest;
+        }
+    </script>
+</body>
+</html>
